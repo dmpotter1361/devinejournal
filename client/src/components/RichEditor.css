@@ -287,12 +287,17 @@
 }
 
 /* ── Sky snapshot box ────────────────────────────────────────────────
-   The only tables in the app are the Sky journal's 3-panel placement box
-   (see skySnapshotHtml). One subtle card; each glyph lives in its own cell
-   so it can't balloon out of line. Odd rows = the glyph | name–sign | glyph
-   panel, even rows = the poetic flavour centred underneath. */
-.sky-box {
+   The Sky journal's 3-panel placement box (see skySnapshotHtml). One subtle
+   card; each glyph lives in its own cell so it can't balloon out of line.
+   Odd rows = the glyph | name–sign | glyph panel, even rows = the poetic
+   flavour centred underneath. table-layout:fixed + width:100% keeps it full
+   width in the ProseMirror editor (else it shrank to content and the
+   right-aligned glyph had no room to sit right). Narrow fixed side columns
+   hold the glyphs; the middle column takes the rest. Class is .sky-snapshot,
+   NOT .sky-box — .sky-box is the Timeline's Sky Today widget div. */
+.sky-snapshot {
   width: 100%;
+  table-layout: fixed;
   border-collapse: separate;
   border-spacing: 0;
   margin: 10px 0;
@@ -300,19 +305,19 @@
   border-radius: var(--r-md);
   background: var(--surface-2);
 }
-.sky-box td {
+.sky-snapshot col:first-child,
+.sky-snapshot col:last-child { width: 3.4em; }
+.sky-snapshot td {
   border: 0;
-  padding: 8px 14px 0;
+  padding: 8px 10px 0;
   font-size: 18px;
   vertical-align: middle;
-  white-space: nowrap;
 }
-.sky-box td p { margin: 0; line-height: 1.3; }
-.sky-box tr:nth-child(even) td {        /* flavour sub-line */
+.sky-snapshot td p { margin: 0; line-height: 1.3; }
+.sky-snapshot tr:nth-child(even) td {        /* flavour sub-line */
   padding: 1px 14px 9px;
-  white-space: normal;
 }
-.sky-box tr:nth-child(even) td p {
+.sky-snapshot tr:nth-child(even) td p {
   font-size: 15px;
   font-style: italic;
   color: var(--muted);

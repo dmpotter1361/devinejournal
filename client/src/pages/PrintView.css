@@ -69,9 +69,10 @@
   }
 }
 
-/* Sky snapshot box — matches the editor's .sky-box but in the print palette */
-.pv-entry-body .sky-box {
+/* Sky snapshot box — matches the editor's .sky-snapshot but in the print palette */
+.pv-entry-body .sky-snapshot {
   width: 100%;
+  table-layout: fixed;
   border-collapse: separate;
   border-spacing: 0;
   margin: 10px 0;
@@ -79,14 +80,15 @@
   border-radius: 8px;
   background: #fbf6ea;
 }
-.pv-entry-body .sky-box td {
+.pv-entry-body .sky-snapshot col:first-child,
+.pv-entry-body .sky-snapshot col:last-child { width: 3.4em; }
+.pv-entry-body .sky-snapshot td {
   border: 0;
-  padding: 7px 14px 0;
+  padding: 7px 10px 0;
   font-size: 15px;
   color: #4a3620;
   vertical-align: middle;
-  white-space: nowrap;
 }
-.pv-entry-body .sky-box td p { margin: 0; line-height: 1.3; }
-.pv-entry-body .sky-box tr:nth-child(even) td { padding: 1px 14px 8px; white-space: normal; }
-.pv-entry-body .sky-box tr:nth-child(even) td p { font-size: 13px; font-style: italic; color: #8a7a5f; }
+.pv-entry-body .sky-snapshot td p { margin: 0; line-height: 1.3; }
+.pv-entry-body .sky-snapshot tr:nth-child(even) td { padding: 1px 14px 8px; }
+.pv-entry-body .sky-snapshot tr:nth-child(even) td p { font-size: 13px; font-style: italic; color: #8a7a5f; }

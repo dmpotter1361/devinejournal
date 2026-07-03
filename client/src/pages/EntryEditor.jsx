@@ -14,7 +14,7 @@ import './EntryEditor.css';
 
 // Today's sky as a journal snapshot — moon phase + all five placements, then
 // any retrograde note and a reflection prompt. Each placement is a 3-panel
-// row inside a .sky-box table: planet glyph (left), name – sign (centre),
+// row inside a .sky-snapshot table: planet glyph (left), name – sign (centre),
 // zodiac glyph (right), with the poetic flavour centred underneath. Giving
 // every glyph its own table cell keeps it from ballooning out of line on any
 // device (the old single-line layout let the zodiac glyph escape); U+FE0E
@@ -36,7 +36,7 @@ function skySnapshotHtml() {
   )).join('');
   let html = `<p><strong>🌌 Under the sky — ${esc(dateStr)}</strong></p>`;
   html += `<p>${phase.emoji} The moon is a ${esc(phase.name)}.</p>`;
-  html += `<table class="sky-box"><tbody>${rows}</tbody></table>`;
+  html += `<table class="sky-snapshot"><tbody>${rows}</tbody></table>`;
   if (retro) html += `<p><span style="font-size: 18px"><em>${esc(retro.text)}</em></span></p>`;
   html += `<p>What is the sky stirring in me today?</p><p></p>`;
   return html;

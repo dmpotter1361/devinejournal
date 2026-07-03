@@ -81,8 +81,9 @@ export default function RichEditor({ value, onChange, placeholder, paperStyle, i
       TextAlign.configure({ types: ['heading', 'paragraph'] }),
       // Tables aren't offered in the toolbar — they exist only so the Sky
       // snapshot's 3-panel box (glyph | object–sign | glyph) survives the
-      // editor schema. The .sky-box class lets us style just that box.
-      Table.configure({ resizable: false, HTMLAttributes: { class: 'sky-box' } }),
+      // editor schema. Class is .sky-snapshot (NOT .sky-box — that's the
+      // Timeline's Sky Today widget div; sharing the name cross-styled both).
+      Table.configure({ resizable: false, HTMLAttributes: { class: 'sky-snapshot' } }),
       TableRow,
       TableHeader,
       TableCell,
