@@ -5,7 +5,10 @@ import { MOODS, moodColor } from '../moods';
 import { THEMES, themeById } from '../themes';
 import RichEditor, { resizeToBase64 } from '../components/RichEditor';
 import { editorDirty } from '../lib/dirty';
+import { loadDeck, findCard } from '../lib/deck';
 import './EntryEditor.css';
+
+const escHtml = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 const PAPER_STYLES = [
   { id: 'plain',  label: 'Plain',  icon: '□' },
@@ -351,27 +354,43 @@ export default function EntryEditor() {
   // Apply template for new entries based on type param (+ Card of the Day prefill)
   useEffect(() => {
     if (!isNew) return;
-    const tpl = (entryType && TYPE_TEMPLATES[entryType]) || {};
-    const card = searchParams.get('card');
-    const intention = searchParams.get('intention');
-    let t = tpl.title || '';
-    let b = tpl.body || '';
-    const g = tpl.tags || '';
-    if (card) {
-      t = t || `Card of the Day — ${card}`;
-      b = `<p><strong>🔮 Card of the day: ${card}</strong></p><p>What this card stirs in me…</p>${b}`;
-    }
-    if (intention) {
-      t = t || 'Full Moon Reflection';
-      b = `<p><strong>🌕 Full moon reflection</strong></p><p>At the new moon I asked for: "${intention}"</p><p>How it has unfolded…</p>`;
-    }
-    if (t) setTitle(t);
-    if (b) setBody(b);
-    if (g) setTags(g);
-    snapRef.current = JSON.stringify({
-      title: t, body: b, mood: '', tags: g,
-      paperStyle: 'lined', themeId: '', isFavorite: false, lockedUntil: '',
-    });
+    let cancelled = false;
+    (async () => {
+      const tpl = (entryType && TYPE_TEMPLATES[entryType]) || {};
+      const card = searchParams.get('card');
+      const intention = searchParams.get('intention');
+      let t = tpl.title || '';
+      let b = tpl.body || '';
+      const g = tpl.tags || '';
+      if (card) {
+        t = t || `Card of the Day — ${card}`;
+        // Drop her painting onto the journal page too — left-floated like a
+        // reading, so the reflection prompt flows to the right of the card.
+        let figure = '';
+        let meaning = '';
+        try {
+          const c = findCard(await loadDeck(), card);
+          if (c) {
+            figure = `<figure class="ds-figure ds-align-left" data-align="left"><img src="${c.image}" width="115"><figcaption>${escHtml(card)}</figcaption></figure>`;
+            meaning = `<p><em>Keywords: ${escHtml(c.keywords)}</em></p><p>${escHtml(c.brief)}</p>`;
+          }
+        } catch { /* deck unavailable — fall back to text-only prefill */ }
+        b = `${figure}<p><strong>🔮 Card of the day: ${escHtml(card)}</strong></p>${meaning}<p>What this card stirs in me…</p>${b}`;
+      }
+      if (intention) {
+        t = t || 'Full Moon Reflection';
+        b = `<p><strong>🌕 Full moon reflection</strong></p><p>At the new moon I asked for: "${escHtml(intention)}"</p><p>How it has unfolded…</p>`;
+      }
+      if (cancelled) return;
+      if (t) setTitle(t);
+      if (b) setBody(b);
+      if (g) setTags(g);
+      snapRef.current = JSON.stringify({
+        title: t, body: b, mood: '', tags: g,
+        paperStyle: 'lined', themeId: '', isFavorite: false, lockedUntil: '',
+      });
+    })();
+    return () => { cancelled = true; };
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []); // run once on mount only
 
