@@ -21,8 +21,9 @@ function readingHtml(spread, question, cards) {
   if (question.trim()) parts.push(`<p><em>The question: ${esc(question.trim())}</em></p>`);
   cards.forEach((card, i) => {
     parts.push(
-      `<figure class="ds-figure ds-align-center" data-align="center"><img src="${card.image}" width="230"><figcaption>${spread.positions[i]} — ${esc(card.name)}</figcaption></figure>`,
-      `<p><strong>${spread.positions[i]} — ${esc(card.name)}:</strong> ${esc(card.brief)}</p>`
+      `<figure class="ds-figure ds-align-left" data-align="left"><img src="${card.image}" width="115"><figcaption>${spread.positions[i]} — ${esc(card.name)}</figcaption></figure>`,
+      `<p><strong>${spread.positions[i]} — ${esc(card.name)}:</strong> ${esc(card.brief)}</p>`,
+      `<p><em>Keywords: ${esc(card.keywords)}</em></p>`
     );
   });
   parts.push('<p><strong>My reading:</strong></p><p></p>');
