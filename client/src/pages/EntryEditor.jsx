@@ -7,6 +7,7 @@ import RichEditor, { resizeToBase64 } from '../components/RichEditor';
 import CardPopup from '../components/CardPopup';
 import { editorDirty } from '../lib/dirty';
 import { loadDeck, findCard } from '../lib/deck';
+import { buildReadingCard } from '../lib/shareCard';
 import './EntryEditor.css';
 
 const escHtml = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -347,6 +348,9 @@ export default function EntryEditor() {
   const [candlelit, setCandlelit] = useState(false);
   const [sealShow, setSealShow] = useState(false);
   const [popCard, setPopCard] = useState(null); // tarot card whose meaning is open
+  const [shareUrl, setShareUrl] = useState(null); // preview of the share image
+  const [shareBusy, setShareBusy] = useState(false);
+  const shareCanvasRef = useRef(null);
   const uploadMemosRef = useRef(null);
   const menuRef = useRef(null);
   // Snapshot of the last-saved (or freshly-templated) field values — the
@@ -491,6 +495,41 @@ export default function EntryEditor() {
   const showPrompts = isNew && (!body || body === '<p></p>' || body.trim() === '');
   const insertImage = useCallback(async (file) => resizeToBase64(file), []);
 
+  // A saved reading can be shared as a pretty image of her cards + her words.
+  const isReading = !isNew && tags.split(',').map(t => t.trim()).includes('reading');
+  const shareReading = async () => {
+    setMenuOpen(false);
+    setShareBusy(true);
+    try {
+      const deck = await loadDeck();
+      const canvas = await buildReadingCard(body, title, deck);
+      shareCanvasRef.current = canvas;
+      setShareUrl(canvas.toDataURL('image/png'));
+    } catch (e) {
+      alert('Could not make the image: ' + (e.message || 'try again'));
+    } finally {
+      setShareBusy(false);
+    }
+  };
+  const downloadShare = () => {
+    const a = document.createElement('a');
+    a.href = shareUrl;
+    a.download = `${(title || 'reading').replace(/[^\w-]+/g, '-')}.png`;
+    a.click();
+  };
+  const shareShare = () => {
+    shareCanvasRef.current?.toBlob((blob) => {
+      if (!blob) return;
+      const file = new File([blob], 'reading.png', { type: 'image/png' });
+      if (navigator.canShare?.({ files: [file] })) {
+        navigator.share({ files: [file], title: title || 'Tarot Reading' }).catch(() => {});
+      } else {
+        downloadShare();
+      }
+    }, 'image/png');
+  };
+  const canNativeShare = typeof navigator !== 'undefined' && !!navigator.canShare;
+
   // Tapping one of HER deck cards (in a saved reading, or a Card-of-the-Day
   // prefill) opens the same movable meaning popup as Card of the Day — a quick
   // way to recall what the card means mid-reflection.
@@ -574,6 +613,11 @@ export default function EntryEditor() {
           <button className="btn icon-btn" onClick={() => setMenuOpen(o => !o)} title="More">⋮</button>
           {menuOpen && (
             <div className="ee-menu">
+              {isReading && (
+                <button className="tl-menu-item" onClick={shareReading} disabled={shareBusy}>
+                  {shareBusy ? '✦ Making image…' : '🖼️ Share as image'}
+                </button>
+              )}
               <button className="tl-menu-item danger" onClick={() => { deleteEntry(); setMenuOpen(false); }}>
                 🗑️ Delete entry
               </button>
@@ -713,6 +757,24 @@ export default function EntryEditor() {
 
       {/* Tap a card in a reading → its full meaning, same popup as Card of the Day */}
       {popCard && <CardPopup card={popCard} onClose={() => setPopCard(null)} />}
+
+      {/* Share-a-reading preview */}
+      {shareUrl && (
+        <div className="ne-overlay" onClick={() => setShareUrl(null)}>
+          <div className="ee-share-modal" onClick={e => e.stopPropagation()}>
+            <img className="ee-share-img" src={shareUrl} alt="Your reading, ready to share" />
+            <div className="ee-share-actions">
+              <button className="btn" onClick={shareShare}>
+                {canNativeShare ? '✦ Share' : '⬇ Download'}
+              </button>
+              {canNativeShare && (
+                <button className="btn ghost" onClick={downloadShare}>⬇ Download</button>
+              )}
+              <button className="btn ghost" onClick={() => setShareUrl(null)}>Close</button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Candlelit ambience */}
       {candlelit && <div className="ee-candle-glow" aria-hidden="true">🕯️</div>}

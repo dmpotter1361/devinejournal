@@ -13,6 +13,7 @@ import { lunarInfo, moonPhase } from '../lib/moon';
 import { crystalOfTheDay } from '../lib/crystals';
 import BreathingOverlay from '../components/BreathingOverlay';
 import CardPopup from '../components/CardPopup';
+import TextSizeControl from '../components/TextSizeControl';
 import { isSealed, opensOn } from '../lib/seal';
 import SecurityModal from '../components/SecurityModal';
 import './Timeline.css';
@@ -807,6 +808,7 @@ export default function Timeline() {
         <button className="btn ghost cal-btn" onClick={() => nav('/calendar')} title="Calendar">
           <span className="cal-icon" aria-hidden="true" />Calendar
         </button>
+        <TextSizeControl />
         <div className="tl-user-menu" ref={menuRef}>
           <button className="tl-avatar-btn" onClick={() => setMenuOpen(o => !o)}>
             {user?.picture

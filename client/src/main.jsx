@@ -19,12 +19,14 @@ import '@fontsource/nunito/400.css';
 import './theme.css';
 import App from './App';
 import { applyTheme } from './themes';
+import { applyTextScale, getTextScale } from './lib/textscale';
 
 const GOOGLE_CLIENT_ID = '900843330975-970qsohcbim8cmub4l8jdbdp1c5a1nse.apps.googleusercontent.com';
 
-// Apply saved theme before first render to avoid flash
+// Apply saved theme + text size before first render to avoid flash
 const savedTheme = localStorage.getItem('dj_theme') || 'midnight';
 applyTheme(savedTheme);
+applyTextScale(getTextScale());
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

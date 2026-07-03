@@ -1,0 +1,87 @@
+.ts-wrap { position: relative; flex-shrink: 0; }
+
+.ts-btn {
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 1px;
+  height: 40px;
+  min-width: 46px;
+  padding: 0 10px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  font-family: inherit;
+  line-height: 1;
+  transition: color 0.15s var(--ease), border-color 0.15s var(--ease);
+}
+.ts-btn:hover { color: var(--ink); border-color: var(--muted); }
+.ts-a-small { font-size: 14px; }
+.ts-a-big { font-size: 20px; }
+
+.ts-pop {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 200;
+  min-width: 200px;
+  padding: 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow);
+  animation: card-pop-in 0.15s var(--ease);
+}
+.ts-pop-title {
+  margin: 0 0 10px;
+  font-size: 15px;
+  color: var(--heading);
+  text-align: center;
+  letter-spacing: 0.03em;
+}
+.ts-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.ts-step {
+  flex-shrink: 0;
+  width: 52px;
+  height: 44px;
+  border-radius: var(--r-sm);
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--line));
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  color: var(--accent);
+  font-family: inherit;
+  font-size: 20px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s var(--ease);
+}
+.ts-step:hover:not(:disabled) { background: color-mix(in srgb, var(--accent) 20%, transparent); }
+.ts-step:disabled { opacity: 0.35; cursor: default; }
+.ts-pct {
+  flex: 1;
+  text-align: center;
+  font-size: 18px;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.ts-reset {
+  display: block;
+  width: 100%;
+  margin-top: 12px;
+  padding: 7px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  text-decoration: underline;
+}
+.ts-reset:hover { color: var(--ink); }

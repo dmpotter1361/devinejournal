@@ -84,6 +84,36 @@
 .rd-card-name { font-family: 'Cinzel Decorative', serif; font-size: 15px; color: var(--heading); text-align: center; }
 .rd-brief { margin: 0; font-size: 14px; color: var(--muted); line-height: 1.5; text-align: center; }
 
+/* Clarifier — an optional extra card drawn beneath a murky position */
+.rd-clarifier-btn {
+  margin-top: 4px;
+  padding: 6px 12px;
+  border: 1px dashed color-mix(in srgb, var(--accent) 45%, var(--line));
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--accent);
+  font-family: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 0.15s var(--ease);
+}
+.rd-clarifier-btn:hover { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.rd-clarifier {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  width: 100%;
+  margin-top: 6px;
+  padding-top: 10px;
+  border-top: 1px dashed color-mix(in srgb, var(--accent) 30%, var(--line));
+  animation: rd-flip 0.5s var(--ease);
+}
+.rd-clarifier-label { font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.rd-clarifier-art { width: 62%; display: block; border-radius: 8px; }
+.rd-clarifier-name { font-family: 'Cinzel Decorative', serif; font-size: 13px; color: var(--heading); text-align: center; }
+.rd-clarifier-brief { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.45; text-align: center; }
+
 .rd-actions { display: flex; justify-content: center; gap: 12px; margin-top: 8px; }
 .rd-actions .btn { font-size: 17px; padding: 11px 22px; }
 

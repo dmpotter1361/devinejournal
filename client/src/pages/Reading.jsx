@@ -20,7 +20,7 @@ const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, 
 // the card without crowding out room to type. Her reflections stay full size.
 const PRE = 'font-size: 18px';
 
-function readingHtml(spread, question, cards) {
+function readingHtml(spread, question, cards, clarifiers = {}) {
   const parts = [`<p><strong>🔮 Tarot Reading — ${esc(spread.name)}</strong></p>`];
   if (question.trim()) parts.push(`<p><em>The question: ${esc(question.trim())}</em></p>`);
   // Each card is its own band: card (left) · meaning + keywords + a blank line
@@ -31,10 +31,18 @@ function readingHtml(spread, question, cards) {
     parts.push(
       `<figure class="ds-figure ds-align-left" data-align="left"><img src="${card.image}" width="115"><figcaption>${pos}</figcaption></figure>`,
       `<p><span style="${PRE}"><strong>${pos} — ${name}:</strong> ${esc(card.brief)}</span></p>`,
-      `<p><span style="${PRE}"><em>Keywords: ${esc(card.keywords)}</em></span></p>`,
-      `<p></p>`,
-      `<hr>`
+      `<p><span style="${PRE}"><em>Keywords: ${esc(card.keywords)}</em></span></p>`
     );
+    // A clarifier she drew to shed light on this position sits right beneath it.
+    const clar = clarifiers[i];
+    if (clar) {
+      parts.push(
+        `<figure class="ds-figure ds-align-left" data-align="left"><img src="${clar.image}" width="90"><figcaption>Clarifier</figcaption></figure>`,
+        `<p><span style="${PRE}"><strong>Clarifier — ${esc(clar.name)}:</strong> ${esc(clar.brief)}</span></p>`,
+        `<p><span style="${PRE}"><em>Keywords: ${esc(clar.keywords)}</em></span></p>`
+      );
+    }
+    parts.push(`<p></p>`, `<hr>`);
   });
   // Full-width closing thought — how the three cards merge together.
   parts.push('<p><strong>My reading:</strong></p><p></p>');
@@ -48,6 +56,7 @@ export default function Reading() {
   const [question, setQuestion] = useState('');
   const [cards, setCards] = useState([]);
   const [flipped, setFlipped] = useState([]);
+  const [clarifiers, setClarifiers] = useState({}); // { [positionIndex]: card }
   const [saving, setSaving] = useState(false);
 
   useEffect(() => { loadDeck().then(setDeck).catch(() => {}); }, []);
@@ -56,10 +65,21 @@ export default function Reading() {
     setSpread(s);
     setCards(drawCards(deck, s.positions.length)); // dealt now, revealed on tap
     setFlipped(s.positions.map(() => false));
+    setClarifiers({});
   };
 
   const flip = (i) => setFlipped(f => f.map((v, idx) => (idx === i ? true : v)));
   const allFlipped = flipped.length > 0 && flipped.every(Boolean);
+
+  // Draw one more card to shed light on a murky position — no repeats with any
+  // card already on the table (the spread or an earlier clarifier).
+  const drawClarifier = (i) => {
+    const used = new Set([...cards, ...Object.values(clarifiers)].map(c => c.name));
+    const pool = deck.cards.filter(c => !used.has(c.name));
+    if (!pool.length) return;
+    const pick = pool[Math.floor(Math.random() * pool.length)];
+    setClarifiers(c => ({ ...c, [i]: pick }));
+  };
 
   const save = async () => {
     setSaving(true);
@@ -67,7 +87,7 @@ export default function Reading() {
       const dateStr = new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric' });
       const created = await api.createEntry({
         title: `Tarot Reading — ${dateStr}`,
-        body: readingHtml(spread, question, cards),
+        body: readingHtml(spread, question, cards, clarifiers),
         mood: '🔮',
         tags: 'tarot,reading',
         paper_style: 'plain',
@@ -129,6 +149,18 @@ export default function Reading() {
                       <img className="rd-art" src={cards[i].image} alt={cards[i].name} />
                       <span className="rd-card-name">{cards[i].name}</span>
                       <p className="rd-brief">{cards[i].brief}</p>
+                      {clarifiers[i] ? (
+                        <div className="rd-clarifier">
+                          <span className="rd-clarifier-label">Clarifier ✦</span>
+                          <img className="rd-clarifier-art" src={clarifiers[i].image} alt={clarifiers[i].name} />
+                          <span className="rd-clarifier-name">{clarifiers[i].name}</span>
+                          <p className="rd-clarifier-brief">{clarifiers[i].brief}</p>
+                        </div>
+                      ) : (
+                        <button className="rd-clarifier-btn" onClick={() => drawClarifier(i)}>
+                          Draw a clarifier ✦
+                        </button>
+                      )}
                     </div>
                   ) : (
                     <button className="rd-card rd-facedown" onClick={() => flip(i)}>

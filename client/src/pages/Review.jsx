@@ -2,7 +2,36 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api';
 import { moodColor } from '../moods';
+import { loadDeck } from '../lib/deck';
 import './Review.css';
+
+// Count how often each of her deck cards has turned up this year — across saved
+// readings and Card-of-the-Day reflections (both embed <img src="/deck/slug.jpg">).
+function countCards(entries, deck) {
+  if (!deck) return [];
+  const bySlug = new Map();
+  for (const c of deck.cards) {
+    const m = /\/deck\/([^./]+)\.jpg/i.exec(c.image);
+    if (m) bySlug.set(m[1], c);
+  }
+  const counts = new Map();
+  const re = /\/deck\/([a-z0-9-]+)\.jpg/gi;
+  for (const e of entries) {
+    if (!e.body) continue;
+    let match;
+    re.lastIndex = 0;
+    while ((match = re.exec(e.body))) {
+      const slug = match[1].toLowerCase();
+      if (slug === 'card-back') continue;
+      const card = bySlug.get(slug);
+      if (card) counts.set(card, (counts.get(card) || 0) + 1);
+    }
+  }
+  return [...counts.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 6)
+    .map(([card, count]) => ({ card, count }));
+}
 
 const MONTH_ABBR = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 
@@ -72,6 +101,7 @@ function Constellation({ entries }) {
 
 export default function Review() {
   const [entries, setEntries] = useState([]);
+  const [deck, setDeck] = useState(null);
   const [loading, setLoading] = useState(true);
   const year = new Date().getFullYear();
 
@@ -83,6 +113,9 @@ export default function Review() {
     finally { setLoading(false); }
   }, [year]);
   useEffect(() => { load(); }, [load]);
+  useEffect(() => { loadDeck().then(setDeck).catch(() => {}); }, []);
+
+  const topCards = countCards(entries, deck);
 
   const totalWords = entries.reduce((s, e) => s + plainWords(e.body), 0);
   const streak = longestStreak(entries);
@@ -187,6 +220,22 @@ export default function Review() {
             <div className="card rv-const-card">
               <Constellation entries={entries} />
             </div>
+
+            {/* Cards that visit you most */}
+            {topCards.length > 0 && (
+              <>
+                <p className="rv-section-label">Cards that visit you most</p>
+                <div className="rv-cards card">
+                  {topCards.map(({ card, count }) => (
+                    <div key={card.name} className="rv-card-visit" title={`${card.name} — ${count}×`}>
+                      <img className="rv-card-art" src={card.image} alt={card.name} loading="lazy" />
+                      <span className="rv-card-count cinzel">{count}×</span>
+                      <span className="rv-card-name">{card.name}</span>
+                    </div>
+                  ))}
+                </div>
+              </>
+            )}
 
             {/* Top tags */}
             {topTags.length > 0 && (
