@@ -381,6 +381,9 @@ function CardPopup({ card, onClose }) {
   }, [onClose]);
 
   const onPointerDown = (e) => {
+    // Don't start a drag when pressing the close button — pointer capture on the
+    // bar would otherwise swallow the button's click and the popup never closes.
+    if (e.target.closest('.card-pop-close')) return;
     const rect = e.currentTarget.parentElement.getBoundingClientRect();
     drag.current = { dx: e.clientX - rect.left, dy: e.clientY - rect.top };
     e.currentTarget.setPointerCapture(e.pointerId);
@@ -410,7 +413,7 @@ function CardPopup({ card, onClose }) {
       >
         <span className="card-pop-grip" aria-hidden="true">⠿</span>
         <span className="card-pop-title cinzel">{card.name}</span>
-        <button className="card-pop-close" onClick={onClose} aria-label="Close">✕</button>
+        <button type="button" className="card-pop-close" onClick={onClose} aria-label="Close">✕</button>
       </div>
       <div className="card-pop-body">
         <img className="card-pop-art" src={card.image} alt={card.name} draggable="false" />
@@ -442,12 +445,33 @@ function CardOfDay() {
 
   useEffect(() => { loadDeck().then(setDeck).catch(() => {}); }, []);
 
+  // Reconcile with the server so the day's card is the same on every device.
+  useEffect(() => {
+    let cancelled = false;
+    api.getDailyCard().then((d) => {
+      if (cancelled || !d) return;
+      if (d.date === todayKey && d.name) {
+        // Server already has today's pick — adopt it everywhere.
+        setPickName(d.name);
+        localStorage.setItem('dj_card_pick', JSON.stringify({ date: todayKey, name: d.name }));
+      } else {
+        // Server has no pick for today; if this device drew one, persist it.
+        const local = JSON.parse(localStorage.getItem('dj_card_pick') || 'null');
+        if (local && local.date === todayKey && local.name) {
+          api.setDailyCard({ date: todayKey, name: local.name }).catch(() => {});
+        }
+      }
+    }).catch(() => {});
+    return () => { cancelled = true; };
+  }, [todayKey]);
+
   const card = deck && pickName ? findCard(deck, pickName) : null;
   const draw = () => {
     if (!deck) return;
     const c = deck.cards[Math.floor(Math.random() * deck.cards.length)];
     localStorage.setItem('dj_card_pick', JSON.stringify({ date: todayKey, name: c.name }));
     setPickName(c.name);
+    api.setDailyCard({ date: todayKey, name: c.name }).catch(() => {});
   };
 
   if (!card) {
@@ -865,6 +889,11 @@ export default function Timeline() {
 
               <div className="tl-right-divider"><span>✦</span></div>
 
+              <p className="tl-right-heading cinzel">Garden</p>
+              <GratitudeGarden entries={entries} />
+
+              <div className="tl-right-divider"><span>✦</span></div>
+
               <p className="tl-right-heading cinzel">Charms</p>
               <CharmShelf entries={entries} />
 
@@ -1004,12 +1033,6 @@ export default function Timeline() {
 
             <p className="tl-right-heading cinzel">Card of the Day</p>
             <CardOfDay />
-
-            <div className="tl-right-divider"><span>✦</span></div>
-
-            {/* Gratitude Garden */}
-            <p className="tl-right-heading cinzel">Garden</p>
-            <GratitudeGarden entries={entries} />
           </div>
         </aside>
       </div>

@@ -38,6 +38,10 @@ class VoiceMemoOut(BaseModel):
 class VoiceMemoUpdate(BaseModel):
     transcript: Optional[str] = None
 
+class DailyCard(BaseModel):
+    date: Optional[str] = None   # client's local toDateString(), e.g. "Fri Jul 03 2026"
+    name: Optional[str] = None   # card name, e.g. "The Star"
+
 class EntryCreate(BaseModel):
     title: str = ""
     body: str = ""

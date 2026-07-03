@@ -83,4 +83,7 @@ export const api = {
     return res.json();
   },
   deleteVoiceMemo: (memoId) => req(`/voice-memos/${memoId}`, 'DELETE'),
+
+  getDailyCard: () => req('/daily-card'),
+  setDailyCard: (data) => req('/daily-card', 'PUT', data),
 };

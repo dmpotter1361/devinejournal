@@ -10,6 +10,10 @@ class User(Base):
     email      = Column(String, unique=True, nullable=False)
     name       = Column(String, default="")
     picture    = Column(String, default="")
+    # Card of the Day — daily tarot pull, persisted per user so it's the same
+    # card on every device (date is the client's local toDateString()).
+    daily_card_date = Column(String, nullable=True)
+    daily_card_name = Column(String, nullable=True)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
 
 class Entry(Base):
