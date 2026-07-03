@@ -1,6 +1,6 @@
 {
   "name": "devinejournal-client",
-  "version": "2.15.0",
+  "version": "2.15.2",
   "type": "module",
   "scripts": {
     "dev": "vite",
