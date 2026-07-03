@@ -63,7 +63,6 @@ export default function CardLibrary() {
               ))}
             </div>
 
-            <p className="cl-credit">Art © Debbie · Devine Tarot</p>
           </>
         )}
       </div>

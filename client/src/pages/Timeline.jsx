@@ -14,6 +14,8 @@ import { crystalOfTheDay } from '../lib/crystals';
 import BreathingOverlay from '../components/BreathingOverlay';
 import CardPopup from '../components/CardPopup';
 import TextSizeControl from '../components/TextSizeControl';
+import WhatsNew from '../components/WhatsNew';
+import { APP_VERSION, hasUnseenFeatures } from '../lib/appInfo';
 import { isSealed, opensOn } from '../lib/seal';
 import SecurityModal from '../components/SecurityModal';
 import './Timeline.css';
@@ -521,30 +523,58 @@ function longestStreak(entries) {
 }
 
 const CHARMS = [
-  { id: 'first',    emoji: '🕯️', name: 'First Light — your first entry',         earned: (es) => es.length > 0 },
-  { id: 'dream',    emoji: '🌙', name: 'Dream Catcher — your first dream log',   earned: (es) => es.some(e => (e.tags || '').toLowerCase().includes('dream')) },
-  { id: 'grateful', emoji: '🙏', name: 'Grateful Heart — your first gratitude',  earned: (es) => es.some(isGratitude) },
-  { id: 'shadow',   emoji: '🖤', name: 'Shadow Walker — your first shadow work', earned: (es) => es.some(e => (e.tags || '').toLowerCase().includes('shadow')) },
-  { id: 'capsule',  emoji: '💌', name: 'Time Weaver — your first sealed memory', earned: (es) => es.some(e => e.locked_until) },
-  { id: 'week',     emoji: '✦',  name: 'Seven Stars — a 7-day writing streak',   earned: (es) => longestStreak(es) >= 7 },
-  { id: 'bloom',    emoji: '🌸', name: 'First Bloom — a full gratitude cycle',   earned: (es) => buildGarden(es.filter(isGratitude)).blooms.length > 0 },
-  { id: 'century',  emoji: '📖', name: 'Century Scribe — one hundred entries',   earned: (es) => es.length >= 100 },
+  { id: 'first',    emoji: '🕯️', name: 'First Light',    how: 'Write your first entry',                earned: (es) => es.length > 0 },
+  { id: 'dream',    emoji: '🌙', name: 'Dream Catcher',  how: 'Write a dream log (tag it "dream")',    earned: (es) => es.some(e => (e.tags || '').toLowerCase().includes('dream')) },
+  { id: 'grateful', emoji: '🙏', name: 'Grateful Heart', how: 'Write a gratitude entry',               earned: (es) => es.some(isGratitude) },
+  { id: 'shadow',   emoji: '🖤', name: 'Shadow Walker',  how: 'Try a shadow-work entry',               earned: (es) => es.some(e => (e.tags || '').toLowerCase().includes('shadow')) },
+  { id: 'capsule',  emoji: '💌', name: 'Time Weaver',    how: 'Seal a memory capsule (lock an entry)', earned: (es) => es.some(e => e.locked_until) },
+  { id: 'week',     emoji: '✦',  name: 'Seven Stars',    how: 'Write 7 days in a row',                 earned: (es) => longestStreak(es) >= 7 },
+  { id: 'bloom',    emoji: '🌸', name: 'First Bloom',    how: 'Complete a full gratitude bloom cycle', earned: (es) => buildGarden(es.filter(isGratitude)).blooms.length > 0 },
+  { id: 'century',  emoji: '📖', name: 'Century Scribe', how: 'Reach 100 entries',                     earned: (es) => es.length >= 100 },
 ];
 
 function CharmShelf({ entries }) {
+  const [open, setOpen] = useState(false);
   const earnedIds = new Set(CHARMS.filter(c => c.earned(entries)).map(c => c.id));
   return (
     <div className="charm-shelf">
-      <div className="charm-row">
+      <button className="charm-row charm-row-btn" onClick={() => setOpen(true)} title="How to earn charms">
         {CHARMS.map(c => (
           <span
             key={c.id}
             className={`charm ${earnedIds.has(c.id) ? 'charm-earned' : ''}`}
-            title={earnedIds.has(c.id) ? c.name : 'A charm awaits…'}
           >{earnedIds.has(c.id) ? c.emoji : '·'}</span>
         ))}
-      </div>
+      </button>
       <p className="charm-count">{earnedIds.size} of {CHARMS.length} charms gathered</p>
+
+      {open && (
+        <div className="ne-overlay" onClick={() => setOpen(false)}>
+          <div className="charm-modal" onClick={e => e.stopPropagation()}>
+            <div className="charm-modal-head">
+              <h3 className="cinzel charm-modal-title">✦ Charms ✦</h3>
+              <button className="btn icon-btn" onClick={() => setOpen(false)} aria-label="Close">✕</button>
+            </div>
+            <p className="charm-modal-sub">{earnedIds.size} of {CHARMS.length} gathered — here's how to earn them all</p>
+            <div className="charm-list">
+              {CHARMS.map(c => {
+                const got = earnedIds.has(c.id);
+                return (
+                  <div key={c.id} className={`charm-item ${got ? 'got' : ''}`}>
+                    <span className="charm-item-emoji">{got ? c.emoji : '·'}</span>
+                    <span className="charm-item-text">
+                      <span className="charm-item-name">
+                        {c.name}{got && <span className="charm-item-check"> ✓</span>}
+                      </span>
+                      <span className="charm-item-how">{c.how}</span>
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -680,7 +710,9 @@ function TimelineHeader({ user, entries, onBreathe }) {
           <span className="tl-hc-date">{dateStr}</span>
         </div>
         {streak > 0 && (
-          <span className="tl-hc-streak">{streak >= 7 ? '🔥' : '✦'} {streak}d</span>
+          <span className="tl-hc-streak" title="Days in a row you've written">
+            {streak >= 7 ? '🔥' : '✦'} {streak}-day streak
+          </span>
         )}
       </div>
       <p className="tl-hc-affirmation">"{todaysAffirmation()}"</p>
@@ -689,7 +721,7 @@ function TimelineHeader({ user, entries, onBreathe }) {
         if (!s || s.daysAway > 7) return null;
         return (
           <p className="tl-hc-sabbat">
-            {s.emoji} {s.name} {s.daysAway === 0 ? 'is today ✦' : `is in ${s.daysAway} day${s.daysAway === 1 ? '' : 's'} ✦`}
+            {s.emoji} {s.name}, {s.meaning}, {s.daysAway === 0 ? 'is today ✦' : `is in ${s.daysAway} day${s.daysAway === 1 ? '' : 's'} ✦`}
           </p>
         );
       })()}
@@ -730,6 +762,8 @@ export default function Timeline() {
   const [sealedEntry, setSealedEntry] = useState(null); // entry being shown in lock dialog
   const [securityOpen, setSecurityOpen] = useState(false);
   const [breathOpen, setBreathOpen] = useState(false);
+  const [whatsNewOpen, setWhatsNewOpen] = useState(false);
+  const [unseenFeatures, setUnseenFeatures] = useState(hasUnseenFeatures);
 
   const load = useCallback(async () => {
     try {
@@ -816,6 +850,7 @@ export default function Timeline() {
               : <span className="tl-avatar-fallback">👤</span>
             }
           </button>
+          {unseenFeatures && <span className="tl-avatar-dot" title="New features — see what's new" />}
           {menuOpen && (
             <div className="tl-menu">
               <div className="tl-menu-name">{user?.name || 'Journal'}</div>
@@ -828,7 +863,14 @@ export default function Timeline() {
                 <button className="tl-menu-item" onClick={() => { setMenuOpen(false); requestLock(); }}>🔒 Lock journal</button>
               )}
               <button className="tl-menu-item" onClick={() => { setMenuOpen(false); setSecurityOpen(true); }}>🛡️ Security</button>
+              <button
+                className="tl-menu-item"
+                onClick={() => { setMenuOpen(false); setWhatsNewOpen(true); setUnseenFeatures(false); }}
+              >
+                ✨ What's new{unseenFeatures && <span className="tl-menu-newdot" />}
+              </button>
               <button className="tl-menu-item danger" onClick={signOut}>🚪 Sign out</button>
+              <div className="tl-menu-version">Devine Journal · v{APP_VERSION}</div>
             </div>
           )}
         </div>
@@ -1057,6 +1099,9 @@ export default function Timeline() {
 
       {/* Security settings */}
       {securityOpen && <SecurityModal onClose={() => setSecurityOpen(false)} />}
+
+      {/* What's new / feature catalogue */}
+      {whatsNewOpen && <WhatsNew onClose={() => setWhatsNewOpen(false)} />}
 
       {/* Sealed memory dialog */}
       {sealedEntry && (() => {

@@ -2,7 +2,7 @@
 
 .ts-btn {
   display: inline-flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: center;
   gap: 1px;
   height: 40px;
@@ -18,8 +18,8 @@
   transition: color 0.15s var(--ease), border-color 0.15s var(--ease);
 }
 .ts-btn:hover { color: var(--ink); border-color: var(--muted); }
-.ts-a-small { font-size: 14px; }
-.ts-a-big { font-size: 20px; }
+.ts-a-small { font-size: 14px; line-height: 1; }
+.ts-a-big { font-size: 20px; line-height: 1; }
 
 .ts-pop {
   position: absolute;

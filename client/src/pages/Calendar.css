@@ -17,6 +17,8 @@
   padding: 20px;
   overflow-y: auto;
   min-width: 0;
+  display: flex;
+  flex-direction: column;
 }
 
 .cal-nav {
@@ -47,15 +49,18 @@
   grid-template-columns: repeat(7, 1fr);
   border-top: 1px solid var(--line);
   border-left: 1px solid var(--line);
+  flex: 1;
+  min-height: 0;
 }
 .cal-day-name {
   text-align: center;
-  font-size: 12px;
+  font-size: 16px;
   font-weight: 700;
-  color: var(--muted);
-  letter-spacing: 0.06em;
-  padding: 6px 0 8px;
+  color: var(--heading);
+  letter-spacing: 0.04em;
+  padding: 8px 0 10px;
 }
+.cal-dn-short { display: none; }
 
 .cal-cell {
   all: unset;
@@ -93,7 +98,7 @@
   gap: 4px;
 }
 .cal-day-num {
-  font-size: 15px;
+  font-size: 21px;
   font-weight: 700;
   color: var(--ink);
   line-height: 1;
@@ -102,7 +107,7 @@
   color: var(--accent);
   font-family: 'Cinzel Decorative', serif;
 }
-.cal-moon { font-size: 11px; opacity: 0.45; line-height: 1; }
+.cal-moon { font-size: 16px; opacity: 0.7; line-height: 1; }
 
 /* Bottom row: mood emojis + count */
 .cal-cell-bottom {
@@ -121,7 +126,7 @@
   flex: 1;
 }
 .cal-mood-pip {
-  font-size: 13px;
+  font-size: 16px;
   line-height: 1;
   flex-shrink: 0;
 }
@@ -132,12 +137,12 @@
   flex-shrink: 0;
 }
 .cal-count {
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
   color: var(--accent);
   background: color-mix(in srgb, var(--accent) 16%, var(--surface));
   border-radius: 9px;
-  padding: 1px 5px;
+  padding: 1px 6px;
   flex-shrink: 0;
   line-height: 1.6;
 }
@@ -219,16 +224,34 @@
   .cal-page { height: auto; overflow: visible; }
   .cal-body { flex-direction: column; }
   .cal-entries { width: 100%; border-left: none; border-top: 1px solid var(--line); }
+  .cal-dn-full { display: none; }
+  .cal-dn-short { display: inline; }
+  .cal-day-name { font-size: 13px; }
 }
 
 /* Sabbat marks — Wheel of the Year */
-.cal-sabbat { font-size: 13px; margin-left: auto; margin-right: 4px; }
+.cal-sabbat { font-size: 15px; margin-left: auto; margin-right: 4px; }
 .cal-sabbat-name {
   display: block;
-  font-size: 11px;
+  font-size: 13px;
   color: var(--accent);
   font-weight: 600;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.03em;
   padding: 0 6px;
   text-align: left;
 }
+
+/* Sabbat banner in the day-detail panel */
+.cal-sabbat-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  border-radius: var(--r-sm);
+  background: color-mix(in srgb, var(--accent) 10%, var(--surface-2));
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--line));
+}
+.cal-sabbat-banner strong { color: var(--heading); font-size: 16px; }
+.cal-sabbat-banner-emoji { font-size: 26px; line-height: 1; }
+.cal-sabbat-banner-meaning { color: var(--muted); font-size: 14px; font-style: italic; }

@@ -1,0 +1,43 @@
+.wn-modal {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow);
+  padding: 18px 22px 18px;
+  width: min(480px, calc(100vw - 32px));
+  max-height: 88vh;
+  overflow-y: auto;
+  animation: card-pop-in 0.2s var(--ease);
+}
+.wn-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.wn-title { font-size: 20px; color: var(--heading); }
+.wn-sub { margin: 4px 0 14px; font-size: 14px; font-style: italic; color: var(--muted); }
+
+.wn-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.wn-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 8px;
+  border-radius: var(--r-sm);
+}
+.wn-item:hover { background: color-mix(in srgb, var(--accent) 6%, var(--surface-2)); }
+.wn-star { color: var(--accent); font-size: 13px; flex-shrink: 0; opacity: 0.7; }
+.wn-text { flex: 1; font-size: 16px; color: var(--ink); line-height: 1.35; }
+.wn-badge {
+  flex-shrink: 0;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--bg);
+  background: var(--accent);
+  border-radius: var(--r-pill);
+  padding: 2px 8px;
+}
+.wn-version {
+  margin: 16px 0 0;
+  text-align: center;
+  font-size: 13px;
+  color: var(--muted);
+  font-style: italic;
+}

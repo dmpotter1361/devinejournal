@@ -7,7 +7,8 @@ import './Calendar.css';
 
 const MONTH_NAMES = ['January','February','March','April','May','June',
                      'July','August','September','October','November','December'];
-const DAY_NAMES = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const DAY_NAMES = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const DAY_ABBR = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 
 // Simplified moon phase (0=new, 4=full, 7=waning crescent cycle 0-7)
 function moonPhase(year, month, day) {
@@ -61,6 +62,10 @@ export default function Calendar() {
   const cells = [];
   for (let i = 0; i < firstDay; i++) cells.push(null);
   for (let d = 1; d <= daysInMonth; d++) cells.push(d);
+  const weeks = Math.ceil(cells.length / 7);
+  const selSabbat = selected
+    ? sabbatOn(selected.date.getFullYear(), selected.date.getMonth(), selected.date.getDate())
+    : null;
 
   const handleDay = (day) => {
     if (!day) return;
@@ -86,9 +91,12 @@ export default function Calendar() {
             <button className="btn ghost icon-btn" onClick={nextMonth}>›</button>
           </div>
 
-          <div className="cal-grid">
-            {DAY_NAMES.map(d => (
-              <div key={d} className="cal-day-name">{d}</div>
+          <div className="cal-grid" style={{ gridTemplateRows: `auto repeat(${weeks}, minmax(64px, 1fr))` }}>
+            {DAY_NAMES.map((d, i) => (
+              <div key={d} className="cal-day-name">
+                <span className="cal-dn-full">{d}</span>
+                <span className="cal-dn-short">{DAY_ABBR[i]}</span>
+              </div>
             ))}
             {cells.map((day, i) => {
               if (!day) return <div key={`e-${i}`} className="cal-cell empty" />;
@@ -111,7 +119,11 @@ export default function Calendar() {
                     {sabbat && <span className="cal-sabbat" title={sabbat.name}>{sabbat.emoji}</span>}
                     <span className="cal-moon">{moon}</span>
                   </div>
-                  {sabbat && <span className="cal-sabbat-name">{sabbat.name}</span>}
+                  {sabbat && (
+                    <span className="cal-sabbat-name" title={`Sabbat · ${sabbat.name} — ${sabbat.meaning}`}>
+                      Sabbat · {sabbat.name}
+                    </span>
+                  )}
                   {dayEntries.length > 0 && (
                     <div className="cal-cell-bottom">
                       <div className="cal-moods">
@@ -144,6 +156,15 @@ export default function Calendar() {
             )}
           </div>
           <div className="cal-entries-body">
+            {selSabbat && (
+              <div className="cal-sabbat-banner">
+                <span className="cal-sabbat-banner-emoji">{selSabbat.emoji}</span>
+                <span>
+                  <strong>Sabbat · {selSabbat.name}</strong><br />
+                  <span className="cal-sabbat-banner-meaning">{selSabbat.meaning}</span>
+                </span>
+              </div>
+            )}
             {!selected ? (
               <div className="cal-no-day">
                 <span className="cal-no-day-icon">🌙</span>

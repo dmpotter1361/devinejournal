@@ -1194,11 +1194,54 @@
   border-bottom: 3px solid color-mix(in srgb, var(--accent) 30%, var(--line));
   border-radius: var(--r-sm);
 }
+.charm-row-btn { cursor: pointer; width: 100%; font: inherit; color: inherit; }
+.charm-row-btn:hover { border-bottom-color: color-mix(in srgb, var(--accent) 55%, var(--line)); }
 .charm { font-size: 17px; line-height: 1; opacity: 0.25; width: 20px; }
 .charm-earned {
   opacity: 1;
   filter: drop-shadow(0 0 5px color-mix(in srgb, var(--accent) 45%, transparent));
 }
+.charm-modal {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow);
+  padding: 18px 20px 20px;
+  width: min(440px, calc(100vw - 32px));
+  max-height: 88vh;
+  overflow-y: auto;
+  animation: card-pop-in 0.2s var(--ease);
+}
+.charm-modal-head { display: flex; align-items: center; justify-content: space-between; }
+.charm-modal-title { font-size: 20px; color: var(--heading); }
+.charm-modal-sub { margin: 4px 0 14px; font-size: 14px; font-style: italic; color: var(--muted); }
+.charm-list { display: flex; flex-direction: column; gap: 4px; }
+.charm-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 10px;
+  border-radius: var(--r-sm);
+  opacity: 0.65;
+}
+.charm-item.got {
+  opacity: 1;
+  background: color-mix(in srgb, var(--accent) 8%, var(--surface-2));
+}
+.charm-item-emoji {
+  font-size: 24px;
+  width: 30px;
+  text-align: center;
+  flex-shrink: 0;
+}
+.charm-item.got .charm-item-emoji {
+  filter: drop-shadow(0 0 5px color-mix(in srgb, var(--accent) 45%, transparent));
+}
+.charm-item-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.charm-item-name { font-size: 16px; font-weight: 600; color: var(--heading); }
+.charm-item-check { color: var(--accent); }
+.charm-item-how { font-size: 14px; color: var(--muted); }
+
 .charm-count {
   margin: 5px 0 0;
   font-size: 14px;
@@ -1278,6 +1321,33 @@
 }
 .tl-avatar { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; }
 .tl-avatar-fallback { font-size: 26px; }
+.tl-avatar-dot {
+  position: absolute;
+  top: -1px;
+  right: -1px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 2px solid var(--bg);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--accent) 70%, transparent);
+  pointer-events: none;
+}
+.tl-menu-newdot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  margin-left: 6px;
+}
+.tl-menu-version {
+  padding: 9px 16px 11px;
+  font-size: 12px;
+  color: var(--muted);
+  font-style: italic;
+  text-align: center;
+  border-top: 1px solid var(--line);
+}
 .tl-menu {
   position: absolute;
   top: 40px;

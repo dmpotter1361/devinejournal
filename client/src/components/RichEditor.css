@@ -184,9 +184,13 @@
 .re-content .ProseMirror::after { content: ''; display: block; clear: both; }
 
 .ds-figure-imgwrap {
-  position: relative;
   display: inline-block;
   max-width: 100%;
+}
+.ds-figure-media {
+  position: relative;
+  display: block;
+  line-height: 0;
 }
 .ds-figure.sel img { outline: 2px solid var(--accent); outline-offset: 2px; }
 
@@ -264,10 +268,12 @@
   color: var(--muted);
   text-align: center;
   width: 100%;
+  box-sizing: border-box;
   padding: 2px 4px;
+  margin-top: 5px;
 }
 .ds-figure-cap::placeholder { color: var(--muted); opacity: 0.5; }
-.ds-figure-cap-static { font-size: 17px; font-style: italic; color: var(--muted); text-align: center; }
+.ds-figure-cap-static { display: block; margin-top: 5px; font-size: 17px; font-style: italic; color: var(--muted); text-align: center; }
 
 /* Placeholder */
 .re-content .ProseMirror p.is-editor-empty:first-child::before {
