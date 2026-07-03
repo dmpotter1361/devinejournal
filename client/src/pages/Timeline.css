@@ -19,6 +19,10 @@
   padding: 20px 4px 20px 14px;
   position: sticky;
   top: 52px;
+  /* Own scroll so a tall rail's bottom is reachable without dragging the feed */
+  max-height: calc(100vh - 52px);
+  overflow-y: auto;
+  scrollbar-width: thin;
 }
 .tl-left-panel { flex: 1; min-width: 0; }
 .tl-rail-inner {
@@ -658,6 +662,10 @@
   padding: 20px 16px 20px 12px;
   position: sticky;
   top: 52px;
+  /* Own scroll so a tall rail's bottom is reachable without dragging the feed */
+  max-height: calc(100vh - 52px);
+  overflow-y: auto;
+  scrollbar-width: thin;
 }
 .tl-right-inner {
   background: var(--surface);
