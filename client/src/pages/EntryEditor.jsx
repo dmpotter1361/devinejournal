@@ -4,6 +4,7 @@ import { api } from '../api';
 import { MOODS, moodColor } from '../moods';
 import { THEMES, themeById } from '../themes';
 import RichEditor, { resizeToBase64 } from '../components/RichEditor';
+import CardPopup from '../components/CardPopup';
 import { editorDirty } from '../lib/dirty';
 import { loadDeck, findCard } from '../lib/deck';
 import './EntryEditor.css';
@@ -345,6 +346,7 @@ export default function EntryEditor() {
   const [leaveOpen, setLeaveOpen] = useState(false);
   const [candlelit, setCandlelit] = useState(false);
   const [sealShow, setSealShow] = useState(false);
+  const [popCard, setPopCard] = useState(null); // tarot card whose meaning is open
   const uploadMemosRef = useRef(null);
   const menuRef = useRef(null);
   // Snapshot of the last-saved (or freshly-templated) field values — the
@@ -488,6 +490,24 @@ export default function EntryEditor() {
 
   const showPrompts = isNew && (!body || body === '<p></p>' || body.trim() === '');
   const insertImage = useCallback(async (file) => resizeToBase64(file), []);
+
+  // Tapping one of HER deck cards (in a saved reading, or a Card-of-the-Day
+  // prefill) opens the same movable meaning popup as Card of the Day — a quick
+  // way to recall what the card means mid-reflection.
+  const openCardMeaning = useCallback((e) => {
+    const img = e.target.closest?.('img');
+    if (!img) return;
+    let path;
+    try { path = new URL(img.getAttribute('src'), window.location.origin).pathname; }
+    catch { return; }
+    if (!path.startsWith('/deck/')) return;
+    loadDeck()
+      .then((deck) => {
+        const card = deck.cards.find(c => c.image === path);
+        if (card) setPopCard(card);
+      })
+      .catch(() => {});
+  }, []);
 
   // Unsaved-changes detection: compare current fields to the saved snapshot
   const currentSnap = JSON.stringify({ title, body, mood, tags, paperStyle, themeId, isFavorite, lockedUntil });
@@ -661,7 +681,7 @@ export default function EntryEditor() {
         </aside>
 
         {/* ── Editor ── */}
-        <main className="ee-editor-area">
+        <main className="ee-editor-area" onClick={openCardMeaning}>
           {createdAt && (
             <p className="ee-date-label">
               {new Date(createdAt).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}
@@ -690,6 +710,9 @@ export default function EntryEditor() {
           )}
         </main>
       </div>
+
+      {/* Tap a card in a reading → its full meaning, same popup as Card of the Day */}
+      {popCard && <CardPopup card={popCard} onClose={() => setPopCard(null)} />}
 
       {/* Candlelit ambience */}
       {candlelit && <div className="ee-candle-glow" aria-hidden="true">🕯️</div>}

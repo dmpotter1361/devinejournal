@@ -158,6 +158,14 @@
   border-radius: var(--r-sm);
   box-shadow: var(--shadow-sm);
 }
+/* Her deck cards are tappable — click one to open its full meaning popup */
+.re-content .ProseMirror figure.ds-figure img[src*="/deck/"] {
+  cursor: pointer;
+  transition: box-shadow 0.15s var(--ease, ease), transform 0.15s var(--ease, ease);
+}
+.re-content .ProseMirror figure.ds-figure img[src*="/deck/"]:hover {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 55%, transparent), var(--shadow-sm);
+}
 .re-content .ProseMirror figure.ds-figure.ds-align-center { align-items: center; }
 .re-content .ProseMirror figure.ds-figure.ds-align-left {
   align-items: flex-start;

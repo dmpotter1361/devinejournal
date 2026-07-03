@@ -23,7 +23,7 @@ export default function CardLibrary() {
       <header className="app-header">
         <Link to="/timeline" className="back-btn" title="Back to your journal">⟵</Link>
         <span className="header-spacer" />
-        <span className="brand cinzel cl-brand">📖 Card Library</span>
+        <span className="brand cinzel cl-brand">🎴 Card Library</span>
         <span className="header-spacer" />
       </header>
 
