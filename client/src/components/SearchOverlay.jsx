@@ -148,7 +148,7 @@ export default function SearchOverlay() {
     <div className="so-overlay" onClick={close}>
       <div className="so-panel" onClick={e => e.stopPropagation()}>
         <div className="so-input-row">
-          <span className="so-input-icon" aria-hidden="true">🔍</span>
+          <span className="so-input-icon" aria-hidden="true">🔮</span>
           <input
             ref={inputRef}
             className="so-input"

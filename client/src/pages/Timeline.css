@@ -158,6 +158,36 @@
 .tl-mood-opt:hover { background: var(--line); }
 .tl-mood-opt.sel { background: color-mix(in srgb, var(--accent) 18%, var(--surface)); }
 
+/* Type filter — vertical multi-select list (overrides the mood emoji grid) */
+.tl-type-popup {
+  display: block;
+  padding: 6px;
+  max-height: 340px;
+  overflow-y: auto;
+  min-width: 210px;
+}
+.tl-type-opt {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 15px;
+  text-align: left;
+  padding: 7px 9px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.1s;
+}
+.tl-type-opt:hover { background: var(--line); }
+.tl-type-opt.sel { background: color-mix(in srgb, var(--accent) 16%, var(--surface)); color: var(--accent); }
+.tl-type-ic { font-size: 17px; line-height: 1; }
+.tl-type-lbl { flex: 1; }
+.tl-type-check { color: var(--accent); font-weight: 700; }
+
 /* Calendar button in header */
 .cal-btn {
   display: inline-flex;
@@ -1055,12 +1085,12 @@
 }
 .cod-keywords { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; }
 .cod-kw {
-  font-size: 12px;
+  font-size: 16px;   /* bumped from 12px — she couldn't read them, esp. in Library detail */
   color: var(--accent);
   background: color-mix(in srgb, var(--accent) 10%, transparent);
   border: 1px solid color-mix(in srgb, var(--accent) 25%, transparent);
   border-radius: 999px;
-  padding: 1px 8px;
+  padding: 2px 9px;
 }
 .cod-actions { display: flex; gap: 4px; justify-content: center; flex-wrap: wrap; }
 

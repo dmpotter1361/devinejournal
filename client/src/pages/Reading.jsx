@@ -16,16 +16,27 @@ const SPREADS = [
 
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
+// Pre-made guidance text sits smaller than her own 24px writing, so it frames
+// the card without crowding out room to type. Her reflections stay full size.
+const PRE = 'font-size: 18px';
+
 function readingHtml(spread, question, cards) {
-  const parts = [`<p><strong>🔮 Tarot Reading — ${spread.name}</strong></p>`];
+  const parts = [`<p><strong>🔮 Tarot Reading — ${esc(spread.name)}</strong></p>`];
   if (question.trim()) parts.push(`<p><em>The question: ${esc(question.trim())}</em></p>`);
+  // Each card is its own band: card (left) · meaning + keywords + a blank line
+  // to reflect on THAT card (right), then a divider. Readings are incremental.
   cards.forEach((card, i) => {
+    const pos = esc(spread.positions[i]);
+    const name = esc(card.name);
     parts.push(
-      `<figure class="ds-figure ds-align-left" data-align="left"><img src="${card.image}" width="115"><figcaption>${spread.positions[i]} — ${esc(card.name)}</figcaption></figure>`,
-      `<p><strong>${spread.positions[i]} — ${esc(card.name)}:</strong> ${esc(card.brief)}</p>`,
-      `<p><em>Keywords: ${esc(card.keywords)}</em></p>`
+      `<figure class="ds-figure ds-align-left" data-align="left"><img src="${card.image}" width="115"><figcaption>${pos}</figcaption></figure>`,
+      `<p><span style="${PRE}"><strong>${pos} — ${name}:</strong> ${esc(card.brief)}</span></p>`,
+      `<p><span style="${PRE}"><em>Keywords: ${esc(card.keywords)}</em></span></p>`,
+      `<p></p>`,
+      `<hr>`
     );
   });
+  // Full-width closing thought — how the three cards merge together.
   parts.push('<p><strong>My reading:</strong></p><p></p>');
   return parts.join('');
 }

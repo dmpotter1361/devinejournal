@@ -36,6 +36,17 @@ const ENTRY_TYPES = [
 
 const TAG_ICON = { gratitude: '🙏', dream: '💭', letter: '💌', memory: '🌟', reflection: '🪞', quick: '⚡', poem: '✨' };
 
+// Entries carry no explicit "type" column — type is the signature tag set by the
+// template at creation. Map each new-entry type to the tag we filter on. ('journal'
+// is untyped, so it's not a filter option.)
+const TYPE_TAG = {
+  gratitude: 'gratitude', dream: 'dream', ritual: 'ritual', spell: 'intention',
+  shadow: 'shadow work', checkin: 'check-in', letter: 'letter', memory: 'memory',
+  reflection: 'reflection', travel: 'travel', quick: 'quick', poem: 'poem', reading: 'reading',
+};
+const TYPE_FILTERS = ENTRY_TYPES.filter(t => TYPE_TAG[t.id]);
+const typeLabel = (tag) => (ENTRY_TYPES.find(t => TYPE_TAG[t.id] === tag) || {}).label || tag;
+
 const MOON_CYCLE = ['🌕','🌖','🌗','🌘','🌑','🌒','🌓','🌔'];
 
 function MoonPhase() {
@@ -57,10 +68,10 @@ function getEntryIcon(entry) {
   return '📔';
 }
 
-function plainText(html) {
+function stripHtml(html) {
   if (!html) return '';
   if (html.trimStart().startsWith('[')) {
-    try { return JSON.parse(html).filter(b => b.type === 'text').map(b => b.content || '').join(' ').slice(0, 200); }
+    try { return JSON.parse(html).filter(b => b.type === 'text').map(b => b.content || '').join(' '); }
     catch { /**/ }
   }
   // Block boundaries and line breaks become spaces, or paragraphs jam together
@@ -69,7 +80,20 @@ function plainText(html) {
     .replace(/<br[^>]*>/gi, ' ');
   const tmp = document.createElement('div');
   tmp.innerHTML = spaced;
-  return (tmp.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 200);
+  return (tmp.textContent || '').replace(/\s+/g, ' ').trim();
+}
+
+function plainText(html) { return stripHtml(html).slice(0, 200); }
+
+// A tarot reading's body is front-loaded with card art + canned meanings, so a
+// plain first-200-chars preview never shows what she actually wrote. Lead with
+// the spread header, then jump to her "My reading:" reflection.
+function readingPreview(html) {
+  if (!html || !html.includes('My reading:')) return null;
+  const firstP = html.match(/<p[^>]*>[\s\S]*?<\/p>/i);
+  const header = firstP ? stripHtml(firstP[0]) : 'Tarot Reading';
+  const tail = stripHtml(html.split('My reading:').slice(1).join('My reading:')).trim();
+  return (tail ? `${header} — ${tail}` : header).slice(0, 200);
 }
 
 // First inline image in an entry body → card thumbnail
@@ -84,7 +108,7 @@ function EntryCard({ entry, onClick, sealed }) {
   const theme = themeById(entry.theme_id || 'midnight');
   // Only entries with an explicit journal theme get the card-body tint
   const themedClass = entry.theme_id ? 'entry-card--themed' : '';
-  const preview = plainText(entry.body);
+  const preview = readingPreview(entry.body) || plainText(entry.body);
   const thumb = useMemo(() => firstImage(entry.body), [entry.body]);
   const d = new Date(entry.created_at);
 
@@ -751,6 +775,9 @@ export default function Timeline() {
   const [error, setError] = useState('');
   const [moodFilter, setMoodFilter] = useState('');
   const [favOnly, setFavOnly] = useState(false);
+  const [typeFilter, setTypeFilter] = useState([]); // signature tags to match (multi)
+  const [typePickOpen, setTypePickOpen] = useState(false);
+  const typePickRef = useRef(null);
   const [newModalOpen, setNewModalOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [moodPickOpen, setMoodPickOpen] = useState(false);
@@ -787,6 +814,7 @@ export default function Timeline() {
     const h = (e) => {
       if (menuRef.current && !menuRef.current.contains(e.target)) setMenuOpen(false);
       if (moodPickRef.current && !moodPickRef.current.contains(e.target)) setMoodPickOpen(false);
+      if (typePickRef.current && !typePickRef.current.contains(e.target)) setTypePickOpen(false);
     };
     document.addEventListener('mousedown', h);
     return () => document.removeEventListener('mousedown', h);
@@ -820,6 +848,10 @@ export default function Timeline() {
   const filtered = entries.filter(e => {
     if (favOnly && !e.is_favorite) return false;
     if (moodFilter && e.mood !== moodFilter) return false;
+    if (typeFilter.length) {
+      const etags = (e.tags || '').split(',').map(t => t.trim());
+      if (!typeFilter.some(t => etags.includes(t))) return false;
+    }
     return true;
   });
 
@@ -829,7 +861,7 @@ export default function Timeline() {
         <span className="brand cinzel">🌙 DevineJournal</span>
         <div className="header-spacer" />
         <button className="tl-search-btn" onClick={openSearch} title="Search your journal (Ctrl+K)">
-          <span aria-hidden="true">🔍</span>
+          <span aria-hidden="true">🔮</span>
           <span className="tl-search-btn-label">Search…</span>
           <kbd className="tl-search-kbd">Ctrl K</kbd>
         </button>
@@ -942,13 +974,42 @@ export default function Timeline() {
           {/* Compact filter bar */}
           <div className="tl-filter-bar">
             <button
-              className={`tl-chip ${!moodFilter && !favOnly ? 'active' : ''}`}
-              onClick={() => { setMoodFilter(''); setFavOnly(false); setMoodPickOpen(false); }}
+              className={`tl-chip ${!moodFilter && !favOnly && !typeFilter.length ? 'active' : ''}`}
+              onClick={() => { setMoodFilter(''); setFavOnly(false); setTypeFilter([]); setMoodPickOpen(false); setTypePickOpen(false); }}
             >All</button>
             <button
               className={`tl-chip tl-fav-chip ${favOnly ? 'active' : ''}`}
               onClick={() => { setFavOnly(f => !f); setMoodFilter(''); }}
             >⭐ Favorites</button>
+            <div className="tl-mood-wrap" ref={typePickRef}>
+              <button
+                className={`tl-chip ${typeFilter.length ? 'active' : ''}`}
+                onClick={() => setTypePickOpen(o => !o)}
+              >
+                {typeFilter.length
+                  ? <>{typeFilter.length === 1 ? typeLabel(typeFilter[0]) : `${typeFilter.length} types`} <span className="tl-chip-clear" onClick={e => { e.stopPropagation(); setTypeFilter([]); }}>✕</span></>
+                  : 'Type ▾'}
+              </button>
+              {typePickOpen && (
+                <div className="tl-mood-popup tl-type-popup">
+                  {TYPE_FILTERS.map(t => {
+                    const tag = TYPE_TAG[t.id];
+                    const on = typeFilter.includes(tag);
+                    return (
+                      <button
+                        key={t.id}
+                        className={`tl-type-opt ${on ? 'sel' : ''}`}
+                        onClick={() => { setTypeFilter(f => on ? f.filter(x => x !== tag) : [...f, tag]); setFavOnly(false); }}
+                      >
+                        <span className="tl-type-ic" aria-hidden="true">{t.icon}</span>
+                        <span className="tl-type-lbl">{t.label}</span>
+                        {on && <span className="tl-type-check" aria-hidden="true">✓</span>}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
             <div className="tl-mood-wrap" ref={moodPickRef}>
               <button
                 className={`tl-chip ${moodFilter ? 'active mood' : ''}`}
@@ -977,7 +1038,7 @@ export default function Timeline() {
             {error && <div className="tl-state tl-error">{error}</div>}
 
             {/* On This Day */}
-            {!loading && !moodFilter && !favOnly && onThisDay.length > 0 && (
+            {!loading && !moodFilter && !favOnly && !typeFilter.length && onThisDay.length > 0 && (
               <div className="tl-otd">
                 <div className="tl-otd-label">✦ On this day ✦</div>
                 {onThisDay.map(e => {
@@ -1007,7 +1068,7 @@ export default function Timeline() {
                 </div>
               ) : (
                 <div className="tl-state">
-                  <p className="tl-empty-icon">🔍</p>
+                  <p className="tl-empty-icon">🔮</p>
                   <p className="muted">No entries match your filter.</p>
                 </div>
               )

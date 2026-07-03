@@ -136,6 +136,13 @@
 .re-content .ProseMirror ol { padding-left: 22px; margin: 8px 0; }
 .re-content .ProseMirror a { color: var(--accent); text-decoration: underline; }
 .re-content .ProseMirror mark { border-radius: 3px; padding: 0 2px; }
+.re-content .ProseMirror hr {
+  clear: both;   /* close a card's band before the next card / the closing thought */
+  border: 0;
+  border-top: 1px solid color-mix(in srgb, var(--accent) 32%, var(--line));
+  margin: 16px 0;
+  opacity: 0.7;
+}
 
 /* CaptionedImage */
 .re-content .ProseMirror figure.ds-figure {
