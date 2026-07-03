@@ -8,7 +8,31 @@ import CardPopup from '../components/CardPopup';
 import { editorDirty } from '../lib/dirty';
 import { loadDeck, findCard } from '../lib/deck';
 import { buildReadingCard } from '../lib/shareCard';
+import { skyToday, retrogradeNote } from '../lib/astro';
+import { moonPhase } from '../lib/moon';
 import './EntryEditor.css';
+
+// Today's sky as a journal snapshot — moon phase + all five placements (with
+// their glyphs, forced to text-style via U+FE0E so they don't balloon into
+// emoji) + any retrograde note, then a reflection prompt. Pre-made info sits at
+// 18px so her 24px writing stands out (same trick as saved readings).
+function skySnapshotHtml() {
+  const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const now = new Date();
+  const dateStr = now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+  const phase = moonPhase(now);
+  const retro = retrogradeNote(now);
+  const lines = skyToday(now).map((b) => {
+    const head = `${b.glyph}︎ ${b.name} in ${b.sign.name} ${b.sign.glyph}︎`;
+    return esc(head) + (b.retro ? ' ℞' : '') + ' — ' + esc(b.sign.flavor);
+  }).join('<br>');
+  let html = `<p><strong>🌌 Under the sky — ${esc(dateStr)}</strong></p>`;
+  html += `<p>${phase.emoji} The moon is a ${esc(phase.name)}.</p>`;
+  html += `<p><span style="font-size: 18px">${lines}</span></p>`;
+  if (retro) html += `<p><span style="font-size: 18px"><em>${esc(retro.text)}</em></span></p>`;
+  html += `<p>What is the sky stirring in me today?</p><p></p>`;
+  return html;
+}
 
 const escHtml = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
@@ -90,6 +114,11 @@ const TYPE_TEMPLATES = {
     title: `Moon Ritual — ${TODAY}`,
     body: '<p><strong>Moon phase:</strong></p><p></p><p><strong>Intention I am setting:</strong></p><p></p><p><strong>What I am releasing:</strong></p><p></p><p><strong>What I am calling in:</strong></p><p></p><p><strong>Tools · candles · cards used:</strong></p><p></p>',
     tags: 'ritual,moon',
+  },
+  sky: {
+    title: `Under the Sky — ${TODAY}`,
+    body: '', // filled with today's live sky snapshot in the prefill effect
+    tags: 'sky',
   },
   spell: {
     title: `Spell Work — ${TODAY}`,
@@ -386,6 +415,9 @@ export default function EntryEditor() {
       if (intention) {
         t = t || 'Full Moon Reflection';
         b = `<p><strong>🌕 Full moon reflection</strong></p><p>At the new moon I asked for: "${escHtml(intention)}"</p><p>How it has unfolded…</p>`;
+      }
+      if (entryType === 'sky') {
+        b = skySnapshotHtml() + (b || '');
       }
       if (cancelled) return;
       if (t) setTitle(t);

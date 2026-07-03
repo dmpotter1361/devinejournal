@@ -25,6 +25,7 @@ const ENTRY_TYPES = [
   { id: 'gratitude',  icon: '🙏', label: 'Gratitude',       desc: 'Count your blessings today' },
   { id: 'dream',      icon: '🌙', label: 'Dream Log',       desc: 'Capture a dream' },
   { id: 'ritual',     icon: '🌕', label: 'Moon Ritual',     desc: 'Set intentions by the moon' },
+  { id: 'sky',        icon: '🌌', label: 'Sky Journal',     desc: "Reflect on today's sky & moon" },
   { id: 'spell',      icon: '🕯️', label: 'Spell & Intention', desc: 'Record your magical workings' },
   { id: 'shadow',     icon: '🖤', label: 'Shadow Work',     desc: 'Look inward with courage' },
   { id: 'checkin',    icon: '☀️', label: 'Daily Check-In',  desc: 'A gentle daily self-check' },
@@ -37,13 +38,13 @@ const ENTRY_TYPES = [
   { id: 'reading',    icon: '🔮', label: 'Tarot Reading',   desc: 'Draw a spread from your deck' },
 ];
 
-const TAG_ICON = { gratitude: '🙏', dream: '💭', letter: '💌', memory: '🌟', reflection: '🪞', quick: '⚡', poem: '✨' };
+const TAG_ICON = { gratitude: '🙏', dream: '💭', letter: '💌', memory: '🌟', reflection: '🪞', quick: '⚡', poem: '✨', sky: '🌌' };
 
 // Entries carry no explicit "type" column — type is the signature tag set by the
 // template at creation. Map each new-entry type to the tag we filter on. ('journal'
 // is untyped, so it's not a filter option.)
 const TYPE_TAG = {
-  gratitude: 'gratitude', dream: 'dream', ritual: 'ritual', spell: 'intention',
+  gratitude: 'gratitude', dream: 'dream', ritual: 'ritual', sky: 'sky', spell: 'intention',
   shadow: 'shadow work', checkin: 'check-in', letter: 'letter', memory: 'memory',
   reflection: 'reflection', travel: 'travel', quick: 'quick', poem: 'poem', reading: 'reading',
 };
@@ -285,6 +286,7 @@ function GratitudeGarden({ entries }) {
 
 /* ── The Sky Today ☉ — real planetary positions, a fixed fact of the day ── */
 function SkyToday() {
+  const nav = useNavigate();
   const sky = skyToday();
   const featured = featuredPlacement();
   const retro = retrogradeNote();
@@ -305,6 +307,9 @@ function SkyToday() {
       </div>
       <p className="sky-meaning">{featured.meaning}</p>
       {retro && <p className="sky-retro-note">{retro.glyph + '︎'}℞ {retro.text}</p>}
+      <button className="sky-journal-btn" onClick={() => nav('/entry/new?type=sky')}>
+        Journal this ✦
+      </button>
     </div>
   );
 }

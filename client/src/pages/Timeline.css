@@ -1006,6 +1006,21 @@
   background: color-mix(in srgb, var(--accent) 8%, transparent);
   border-radius: var(--r-sm);
 }
+.sky-journal-btn {
+  display: block;
+  width: 100%;
+  margin: 10px 0 0;
+  padding: 7px;
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--line));
+  border-radius: var(--r-sm);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  color: var(--accent);
+  font-family: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background 0.15s var(--ease);
+}
+.sky-journal-btn:hover { background: color-mix(in srgb, var(--accent) 20%, transparent); }
 
 /* ── Moon intention (new/full moon windows only) ── */
 .moon-int {
