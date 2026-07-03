@@ -11,7 +11,7 @@
 }
 .wn-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .wn-title { font-size: 20px; color: var(--heading); }
-.wn-sub { margin: 4px 0 14px; font-size: 14px; font-style: italic; color: var(--muted); }
+.wn-sub { margin: 4px 0 14px; font-size: 14px; font-style: italic; color: var(--muted); text-align: center; }
 
 .wn-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
 .wn-item {

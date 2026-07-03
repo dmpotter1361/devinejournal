@@ -51,6 +51,10 @@
   border-left: 1px solid var(--line);
   flex: 1;
   min-height: 0;
+  /* Sit on a surface (like every card) so day numbers keep contrast on the
+     light-surface-on-dark themes (moonlit/parchment/dawn) where the page bg is
+     dark but --ink text is dark — otherwise the dates vanish. */
+  background: var(--surface);
 }
 .cal-day-name {
   text-align: center;
@@ -86,8 +90,8 @@
   outline-offset: -2px;
   z-index: 1;
 }
-.cal-cell.has-entries { background: color-mix(in srgb, var(--accent) 4%, var(--bg)); }
-.cal-cell.has-entries:hover { background: color-mix(in srgb, var(--accent) 9%, var(--surface)); }
+.cal-cell.has-entries { background: color-mix(in srgb, var(--accent) 7%, var(--surface)); }
+.cal-cell.has-entries:hover { background: color-mix(in srgb, var(--accent) 12%, var(--surface)); }
 .cal-cell.empty { cursor: default; }
 
 /* Top row: day number + moon */

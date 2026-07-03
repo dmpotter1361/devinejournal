@@ -1211,6 +1211,8 @@
   max-height: 88vh;
   overflow-y: auto;
   animation: card-pop-in 0.2s var(--ease);
+  /* .charm-shelf is centered; keep the popup's own content left-aligned */
+  text-align: left;
 }
 .charm-modal-head { display: flex; align-items: center; justify-content: space-between; }
 .charm-modal-title { font-size: 20px; color: var(--heading); }
