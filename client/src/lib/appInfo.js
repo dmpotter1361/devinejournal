@@ -3,7 +3,7 @@
 // badged NEW. This is maintained by hand to reflect the LIVE app — not derived
 // from git history (which has reworked/removed things along the way).
 
-export const APP_VERSION = '2.15.1';
+export const APP_VERSION = '2.15.2';
 
 export const FEATURES = [
   // Writing
@@ -27,6 +27,7 @@ export const FEATURES = [
   { text: 'Year in Review, incl. the cards that visit most', since: '2.13.0' },
   // Sky & almanac
   { text: 'Moon phase, the sky today, and retrogrades', since: '2.3.0' },
+  { text: 'Sky Today, tidied into neat aligned panels', since: '2.15.2' },
   { text: 'Sky Journal — capture today\'s sky & moon in an entry', since: '2.15.0' },
   { text: 'Crystal of the day and daily affirmations', since: '2.7.0' },
   { text: 'A breathing pause when you need one', since: '2.7.0' },

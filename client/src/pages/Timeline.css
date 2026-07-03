@@ -957,38 +957,53 @@
   border-radius: var(--r-sm);
   padding: 8px 10px;
 }
+/* Three fixed panels: planet icon (left) | planet · sign (centre) | sign glyph
+   (right). Fixed side columns + divider borders keep every row's columns in
+   perfect vertical alignment — the old flexible sign-name column let the glyph
+   drift. Each panel clips its own content so a wide colour-emoji glyph on
+   Debbie's device can never push the layout around. */
 .sky-row {
   display: grid;
-  /* planet glyph | planet name (fixed so sign column aligns) | sign name | sign glyph */
-  grid-template-columns: 18px 60px 1fr 20px;
-  align-items: center;
-  gap: 6px;
-  font-size: 15px;
+  grid-template-columns: 24px 1fr 24px;
+  align-items: stretch;
+  min-height: 34px;
+  font-size: 14px;
   color: var(--ink);
-  padding: 2px 4px;
   border-radius: 6px;
   min-width: 0;
 }
 .sky-featured-row {
   background: color-mix(in srgb, var(--accent) 12%, transparent);
 }
-/* inline-block + width:100% so overflow:hidden actually clips (it's a no-op on
-   inline spans) — a zodiac glyph that falls back to a wide colour emoji on
-   Debbie's device stays bounded to its column instead of escaping the widget.
-   font-variant-emoji nudges text-style where the browser honours it. */
-.sky-glyph {
-  color: var(--accent);
-  display: inline-block;
-  width: 100%;
-  text-align: center;
-  font-size: 14px;
-  line-height: 1;
+.sky-col {
+  display: flex;
+  align-items: center;
+  min-width: 0;
   overflow: hidden;
+  padding: 3px 1px;
+  line-height: 1.15;
+}
+.sky-col-planet {
+  justify-content: flex-start;
+  color: var(--accent);
+  font-size: 14px;
   font-variant-emoji: text;
 }
-.sky-planet { text-align: left; }
-.sky-sign-name { color: var(--muted); font-size: 13px; text-align: left; padding-left: 4px; }
-.sky-sign-glyph { color: var(--muted); text-align: right; }
+.sky-col-mid {
+  justify-content: center;
+  text-align: center;
+  padding: 3px 5px;
+  font-size: 12.5px;
+  white-space: nowrap;
+  border-left: 1px solid var(--line);
+  border-right: 1px solid var(--line);
+}
+.sky-col-sign {
+  justify-content: flex-end;
+  color: var(--accent);
+  font-size: 14px;
+  font-variant-emoji: text;
+}
 .sky-meaning {
   margin: 6px 0 0;
   font-size: 14px;
@@ -996,12 +1011,6 @@
   color: var(--muted);
   text-align: center;
   line-height: 1.5;
-}
-.sky-retro {
-  color: var(--accent);
-  font-size: 12px;
-  margin-left: 3px;
-  vertical-align: super;
 }
 .sky-retro-note {
   margin: 6px 0 0;

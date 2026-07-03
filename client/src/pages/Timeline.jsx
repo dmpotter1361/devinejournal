@@ -295,13 +295,13 @@ function SkyToday() {
       <div className="sky-rows">
         {sky.map(b => (
           <div key={b.name} className={`sky-row ${featured.name === b.name ? 'sky-featured-row' : ''}`}>
-            {/* U+FE0E forces text-style glyphs — emoji rendering overflows the rail */}
-            <span className="sky-glyph">{b.glyph + '︎'}</span>
-            <span className="sky-planet">
-              {b.name}{b.retro && <span className="sky-retro" title="retrograde">℞</span>}
+            {/* Three fixed panels so columns stay aligned across every row.
+                U+FE0E forces text-style glyphs — emoji rendering overflows the rail. */}
+            <span className="sky-col sky-col-planet">{b.glyph + '︎'}</span>
+            <span className="sky-col sky-col-mid">
+              {b.name} · {b.sign.name}
             </span>
-            <span className="sky-sign-name">{b.sign.name}</span>
-            <span className="sky-glyph sky-sign-glyph">{b.sign.glyph + '︎'}</span>
+            <span className="sky-col sky-col-sign">{b.sign.glyph + '︎'}</span>
           </div>
         ))}
       </div>

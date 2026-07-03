@@ -5,6 +5,22 @@ from fastapi.responses import FileResponse
 from pathlib import Path
 from .routers import auth, entries, photos, voice_memos, daily_card
 
+# Content-hashed bundles never change under a given name → cache them hard.
+IMMUTABLE_CACHE = "public, max-age=31536000, immutable"
+# index.html (and other un-hashed root files) must be revalidated every load,
+# otherwise browsers heuristic-cache the SPA shell and keep loading stale asset
+# hashes — new deploys stay invisible until a hard refresh.
+NO_CACHE = "no-cache"
+
+
+class ImmutableStaticFiles(StaticFiles):
+    """StaticFiles that tags every response as immutably cacheable (for /assets)."""
+
+    async def get_response(self, path, scope):
+        response = await super().get_response(path, scope)
+        response.headers["Cache-Control"] = IMMUTABLE_CACHE
+        return response
+
 app = FastAPI(title="DevineJournal", docs_url="/api/docs", redoc_url=None)
 
 app.add_middleware(
@@ -33,16 +49,20 @@ def health():
 static_dir = Path(__file__).parent.parent / "static"
 assets_dir = static_dir / "assets"
 if assets_dir.exists():
-    app.mount("/assets", StaticFiles(directory=str(assets_dir)), name="static-assets")
+    app.mount("/assets", ImmutableStaticFiles(directory=str(assets_dir)), name="static-assets")
 
 # SPA catch-all: serve static files that exist, otherwise index.html for client-side routing.
 # Must be registered AFTER all /api routes so API paths are never intercepted.
 @app.get("/{full_path:path}", include_in_schema=False)
 async def serve_spa(full_path: str):
-    file_path = static_dir / full_path
-    if file_path.exists() and file_path.is_file():
-        return FileResponse(file_path)
+    # Resolve and confine to static_dir — this handler uses a raw FileResponse
+    # without StaticFiles' own traversal guard, so an encoded ".." must not be
+    # able to read files outside the build (e.g. server source).
+    static_root = static_dir.resolve()
+    candidate = (static_dir / full_path).resolve()
+    if candidate.is_file() and static_root in candidate.parents:
+        return FileResponse(candidate, headers={"Cache-Control": NO_CACHE})
     index = static_dir / "index.html"
     if index.exists():
-        return FileResponse(index)
+        return FileResponse(index, headers={"Cache-Control": NO_CACHE})
     return {"error": "frontend not built"}
