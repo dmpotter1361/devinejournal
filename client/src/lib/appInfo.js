@@ -3,7 +3,7 @@
 // badged NEW. This is maintained by hand to reflect the LIVE app — not derived
 // from git history (which has reworked/removed things along the way).
 
-export const APP_VERSION = '2.15.0';
+export const APP_VERSION = '2.15.1';
 
 export const FEATURES = [
   // Writing

@@ -7,6 +7,10 @@ import { Color } from '@tiptap/extension-color';
 import { Highlight } from '@tiptap/extension-highlight';
 import { TextAlign } from '@tiptap/extension-text-align';
 import { Placeholder } from '@tiptap/extension-placeholder';
+import { Table } from '@tiptap/extension-table';
+import { TableRow } from '@tiptap/extension-table-row';
+import { TableCell } from '@tiptap/extension-table-cell';
+import { TableHeader } from '@tiptap/extension-table-header';
 import { CaptionedImage } from './CaptionedImage';
 import { FontStyles } from './FontStyles';
 import SketchPad from './SketchPad';
@@ -75,6 +79,13 @@ export default function RichEditor({ value, onChange, placeholder, paperStyle, i
       Color,
       Highlight.configure({ multicolor: true }),
       TextAlign.configure({ types: ['heading', 'paragraph'] }),
+      // Tables aren't offered in the toolbar — they exist only so the Sky
+      // snapshot's 3-panel box (glyph | object–sign | glyph) survives the
+      // editor schema. The .sky-box class lets us style just that box.
+      Table.configure({ resizable: false, HTMLAttributes: { class: 'sky-box' } }),
+      TableRow,
+      TableHeader,
+      TableCell,
       FontStyles,
       CaptionedImage.configure({ inline: false, allowBase64: true }),
       Placeholder.configure({ placeholder: placeholder || 'Write here… 🌙' }),
