@@ -18,6 +18,9 @@ app/.packages
 # Local verification script (references deploy domain)
 client/shots.mjs
 
+# Local deploy script (references the box: host/hostkey/domain) — never publish
+deploy.sh
+
 # Build output — deployed to server via PSCP, not committed
 # app/build/ already covered above
 static/
