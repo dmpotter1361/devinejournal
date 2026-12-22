@@ -41,10 +41,10 @@ class ApiService {
         'body': body,
         'mood': mood,
         'tags': tags,
-        if (lockedUntil != null) 'locked_until': lockedUntil,
+        'locked_until': ?lockedUntil,
         'paper_style': paperStyle,
         'is_favorite': isFavorite,
-        if (themeId != null) 'theme_id': themeId,
+        'theme_id': ?themeId,
       }),
     );
     if (res.statusCode != 201) throw Exception('Failed to create entry');
@@ -72,15 +72,15 @@ class ApiService {
       Uri.parse('$apiBase/api/entries/$id'),
       headers: _headers,
       body: jsonEncode({
-        if (title != null) 'title': title,
-        if (body != null) 'body': body,
-        if (mood != null) 'mood': mood,
-        if (tags != null) 'tags': tags,
-        if (lockedUntil != null) 'locked_until': lockedUntil,
+        'title': ?title,
+        'body': ?body,
+        'mood': ?mood,
+        'tags': ?tags,
+        'locked_until': ?lockedUntil,
         if (clearLock) 'locked_until': null,
-        if (paperStyle != null) 'paper_style': paperStyle,
-        if (isFavorite != null) 'is_favorite': isFavorite,
-        if (themeId != null) 'theme_id': themeId,
+        'paper_style': ?paperStyle,
+        'is_favorite': ?isFavorite,
+        'theme_id': ?themeId,
       }),
     );
     if (res.statusCode != 200) throw Exception('Failed to update entry');
@@ -123,9 +123,9 @@ class ApiService {
       Uri.parse('$apiBase/api/photos/$photoId'),
       headers: _headers,
       body: jsonEncode({
-        if (widthPct != null) 'width_pct': widthPct,
-        if (align != null) 'align': align,
-        if (caption != null) 'caption': caption,
+        'width_pct': ?widthPct,
+        'align': ?align,
+        'caption': ?caption,
       }),
     );
     if (res.statusCode != 200) throw Exception('Failed to update photo');
